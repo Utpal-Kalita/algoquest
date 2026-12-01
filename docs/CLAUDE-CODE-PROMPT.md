@@ -7,8 +7,6 @@ Build the AlgoQuest frontend. Two docs in this repo are your spec:
 
 Stack (from the PRD): Next.js (App Router) + TypeScript + Tailwind + shadcn/ui, `@supabase/supabase-js` (or `@supabase/ssr`), Recharts, Framer Motion, deployable to Vercel, mobile-first responsive, PWA-ready.
 
-Design (from the PRD): modern developer tool, not a children's game. Dark navy/charcoal background, blue/violet accents, clean typography, subtle borders, minimal animations, smooth progress indicators, card-based layout.
-
 Config: read `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from `.env.local`; add `.env.local.example` with both names. Never hardcode keys.
 
 Core screens:
