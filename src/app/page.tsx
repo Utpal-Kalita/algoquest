@@ -25,7 +25,7 @@ const LEVEL_TITLES = [
 ];
 
 export default function Dashboard() {
-  const { days, contentStatus, contentError, reloadContent, upNext, dayProgress, isDone, stats, dashboard, isGuest, session } =
+  const { days, contentStatus, contentError, reloadContent, upNext, dayProgress, isDone, stats, dashboard, isGuest, session, displayName } =
     useStore();
   const [hello, setHello] = useState("Welcome back");
   useEffect(() => setHello(greeting()), []);
@@ -54,7 +54,7 @@ export default function Dashboard() {
     [stats, dashboard, totals]
   );
 
-  const name = (session?.user.user_metadata?.display_name as string | undefined) ?? session?.user.email?.split("@")[0];
+  const name = displayName ?? session?.user.email?.split("@")[0];
 
   if (contentStatus === "error") {
     return (

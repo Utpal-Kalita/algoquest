@@ -37,7 +37,10 @@ values, never computed in the browser.
 | `/revision` | Today's queue (`revision_due`), done per item (`complete_revision`) |
 | `/focus` | 25/5 Pomodoro; a finished focus session calls `log_pomodoro` |
 | `/stats` | Activity heatmap (`daily_activity`) and XP history (`xp_events`) |
+| `/profile` | Edit your display name (`profiles.display_name`, the one direct profile write the contract allows), account details, sign out |
 | `/auth` | Email + password sign in / sign up, optional Google |
+
+The timer button in the header opens a floating Pomodoro you can drag anywhere (or move with arrow keys on its handle). It shares one clock with `/focus`, remembers its position, and still logs a finished session while closed.
 
 Guest mode: without signing in, ticks are stored in `localStorage`. On the
 first sign-in they are merged into the account with `toggle_item` (last write

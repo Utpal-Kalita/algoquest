@@ -49,6 +49,9 @@ interface StoreValue {
   reloadContent: () => Promise<void>;
   clearSyncError: () => void;
   signOut: () => Promise<void>;
+  /** profiles.display_name; null until loaded or when unset. */
+  displayName: string | null;
+  saveDisplayName: (name: string) => Promise<string | null>;
 }
 
 const StoreContext = createContext<StoreValue | null>(null);
@@ -72,6 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [lastAward, setLastAward] = useState<number | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [merging, setMerging] = useState(false);
+  const [displayName, setDisplayName] = useState<string | null>(null);
   const guestRef = useRef<GuestProgress>({});
   const userId = session?.user.id ?? null;
 
@@ -219,6 +223,43 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, [userId, applyStats, refreshDashboard]);
 
+  // ---------- profile ----------
+  useEffect(() => {
+    if (!supabase || !userId) {
+      setDisplayName(null);
+      return;
+    }
+    let cancelled = false;
+    supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", userId)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!cancelled) setDisplayName((data?.display_name as string | null) ?? null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  /** Returns an error message, or null on success. */
+  const saveDisplayName = useCallback(
+    async (name: string) => {
+      if (!supabase || !userId) return "Sign in to set your name.";
+      const clean = name.trim().replace(/\s+/g, " ");
+      if (clean.length > 40) return "Keep it to 40 characters or fewer.";
+      const { error } = await supabase
+        .from("profiles")
+        .update({ display_name: clean || null })
+        .eq("id", userId);
+      if (error) return error.message;
+      setDisplayName(clean || null);
+      return null;
+    },
+    [userId]
+  );
+
   // ---------- actions ----------
   const toggleItem = useCallback(
     async (type: ItemType, id: number, done: boolean) => {
@@ -337,6 +378,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reloadContent,
     clearSyncError: () => setSyncError(null),
     signOut,
+    displayName,
+    saveDisplayName,
   };
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

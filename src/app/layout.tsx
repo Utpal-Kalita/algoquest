@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AppShell } from "@/components/app-shell";
 import { SwRegister } from "@/components/sw-register";
 import { StoreProvider } from "@/lib/store";
+import { TimerProvider } from "@/lib/timer";
 import "./globals.css";
 
 const figtree = localFont({
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={figtree.variable}>
       <body>
         <StoreProvider>
-          <AppShell>{children}</AppShell>
+          <TimerProvider>
+            <AppShell>{children}</AppShell>
+          </TimerProvider>
           <SwRegister />
         </StoreProvider>
       </body>

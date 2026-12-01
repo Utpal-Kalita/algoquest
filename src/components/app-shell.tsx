@@ -1,10 +1,12 @@
 "use client";
 
-import { BarChart3, Map, RotateCcw, Timer, LayoutDashboard, X, LogIn, LogOut } from "lucide-react";
+import { BarChart3, Map, RotateCcw, Timer, LayoutDashboard, X, LogIn } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useStore } from "@/lib/store";
+import { mmss, useTimer } from "@/lib/timer";
+import { FocusWidget } from "./focus-widget";
 import { cn } from "@/lib/utils";
 import { Held } from "./held";
 
@@ -47,9 +49,31 @@ function StatusBar() {
   );
 }
 
+function TimerLauncher() {
+  const pathname = usePathname();
+  const { running, remaining, mode, widgetOpen, setWidgetOpen } = useTimer();
+  if (pathname === "/focus") return null;
+  return (
+    <button
+      type="button"
+      onClick={() => setWidgetOpen(!widgetOpen)}
+      aria-pressed={widgetOpen}
+      aria-label={widgetOpen ? "Hide floating timer" : "Show floating timer"}
+      className={cn(
+        "inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2 text-sm font-semibold transition-colors duration-150 hover:bg-sky-3",
+        running ? (mode === "focus" ? "text-star" : "text-signal") : "text-ink-2 hover:text-ink",
+        widgetOpen && "bg-sky-3"
+      )}
+    >
+      <Timer className="size-4" />
+      {running && <span className="num">{mmss(remaining)}</span>}
+    </button>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { stats, isGuest, session, signOut, authReady } = useStore();
+  const { stats, isGuest, session, authReady, displayName } = useStore();
   const bare = pathname === "/auth";
 
   if (bare) return <>{children}</>;
@@ -80,10 +104,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <TimerLauncher />
             {stats && (
-              <div className="flex items-center gap-3 rounded-full border border-line bg-sky-2 py-1 pl-3 pr-1 text-sm">
-                <span className="text-ink-2">
+              <div className="flex items-center gap-3 whitespace-nowrap rounded-full border border-line bg-sky-2 py-1 pl-1 pr-1 text-sm sm:pl-3">
+                <span className="hidden whitespace-nowrap text-ink-2 sm:inline">
                   <Held value={stats.xp} className="font-semibold text-ink" /> XP
                 </span>
                 <span className="rounded-full bg-star px-2.5 py-0.5 text-xs font-bold text-star-ink">
@@ -100,19 +125,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <LogIn className="size-4" /> Sign in
                 </Link>
               ) : (
-                <button
-                  onClick={() => void signOut()}
-                  title={session?.user.email ?? undefined}
-                  className="inline-flex size-8 items-center justify-center rounded-[10px] text-ink-2 hover:bg-sky-3 hover:text-ink"
-                  aria-label="Sign out"
+                <Link
+                  href="/profile"
+                  aria-current={pathname.startsWith("/profile") ? "page" : undefined}
+                  title={displayName ?? session?.user.email ?? undefined}
+                  aria-label="Profile"
+                  className="inline-flex size-8 items-center justify-center rounded-full border border-line-strong bg-sky-3 text-sm font-bold uppercase text-ink transition-colors duration-150 hover:border-star hover:text-star aria-[current=page]:border-star aria-[current=page]:text-star"
                 >
-                  <LogOut className="size-4" />
-                </button>
+                  {(displayName ?? session?.user.email ?? "?").trim().charAt(0)}
+                </Link>
               ))}
           </div>
         </div>
       </header>
       <StatusBar />
+      <FocusWidget />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-16 md:pt-8">{children}</main>
 
       <nav
