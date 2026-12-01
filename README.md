@@ -22,4 +22,50 @@ supabase db push
 psql $DATABASE_URL -f supabase/seed.sql
 ```
 
+## Frontend
+
+Next.js (App Router) + TypeScript + Tailwind v4 + shadcn/ui-style components,
+`@supabase/supabase-js`, Recharts and Framer Motion. Lives at the repo root
+(`src/app`). All reads and writes go through the tables and RPCs in
+`docs/API-CONTRACT.md`; XP, level and streak are always shown from RPC return
+values, never computed in the browser.
+
+| Route | What it does |
+|---|---|
+| `/` | Dashboard: one `dashboard` RPC call, level bar, streak, lectures/problems ring, "Up next" day, the sprint sky, daily motivation |
+| `/roadmap` | All 60 days by phase, search, per-item and per-day ticks (`toggle_item`), "Mark day done" (`complete_day`) |
+| `/revision` | Today's queue (`revision_due`), done per item (`complete_revision`) |
+| `/focus` | 25/5 Pomodoro; a finished focus session calls `log_pomodoro` |
+| `/stats` | Activity heatmap (`daily_activity`) and XP history (`xp_events`) |
+| `/auth` | Email + password sign in / sign up, optional Google |
+
+Guest mode: without signing in, ticks are stored in `localStorage`. On the
+first sign-in they are merged into the account with `toggle_item` (last write
+wins against `progress_items.updated_at`), then the local copy is cleared.
+
+### Setup
+
+```
+npm install
+cp .env.local.example .env.local   # fill in both values
+npm run dev                         # http://localhost:3000
+```
+
+### Environment variables
+
+| Name | Where to find it |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase dashboard -> Project Settings -> API -> Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Same page -> `anon` public key |
+
+Without them the app still opens, shows a configuration notice and runs as guest only.
+
+### Deploy to Vercel
+
+1. Import the repository in Vercel; the framework preset is detected as Next.js (root directory: repo root).
+2. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` under Project -> Settings -> Environment Variables.
+3. Deploy. In Supabase -> Authentication -> URL Configuration, add the Vercel URL to Site URL / Redirect URLs (needed for email confirmation and Google sign-in).
+
+The app ships a web manifest, icons and a small service worker, so it can be installed to a phone's home screen.
+
 Content credit: Pratyush Narain's PWP 2 Months tracker.

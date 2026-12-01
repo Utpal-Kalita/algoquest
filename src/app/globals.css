@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* Star atlas: night-sky ink, a cooler panel layer, starlight gold for earned
+   things, a cool blue for links and focus. Dark is chosen by the scene:
+   evening study sessions on a laptop beside a LeetCode tab. */
+:root {
+  --sky: oklch(0.165 0.034 262);
+  --sky-2: oklch(0.2 0.04 262);
+  --sky-3: oklch(0.245 0.046 263);
+  --line: oklch(0.31 0.042 262);
+  --line-strong: oklch(0.4 0.05 262);
+  --ink: oklch(0.955 0.008 250);
+  --ink-2: oklch(0.8 0.022 255);
+  --ink-3: oklch(0.67 0.03 258);
+  --star: oklch(0.86 0.125 84);
+  --star-ink: oklch(0.24 0.05 70);
+  --star-soft: oklch(0.86 0.125 84 / 0.14);
+  --dim-star: oklch(0.52 0.045 262);
+  --signal: oklch(0.76 0.115 238);
+  --easy: oklch(0.8 0.11 172);
+  --medium: oklch(0.84 0.12 84);
+  --hard: oklch(0.74 0.14 20);
+  --danger: oklch(0.72 0.16 25);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-sky: var(--sky);
+  --color-sky-2: var(--sky-2);
+  --color-sky-3: var(--sky-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-star: var(--star);
+  --color-star-ink: var(--star-ink);
+  --color-star-soft: var(--star-soft);
+  --color-dim-star: var(--dim-star);
+  --color-signal: var(--signal);
+  --color-easy: var(--easy);
+  --color-medium: var(--medium);
+  --color-hard: var(--hard);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 14px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--sky);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--sky);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 0;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+::selection {
+  background: oklch(0.86 0.125 84 / 0.35);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+* {
+  scrollbar-color: var(--line-strong) transparent;
+  caret-color: var(--star);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The gate-board raise: a value that the server just changed holds a
+   starlight wash briefly so the eye can find it. */
+@keyframes held {
+  0% { background-color: var(--star-soft); color: var(--star); }
+  70% { background-color: var(--star-soft); color: var(--star); }
+  100% { background-color: transparent; }
+}
+.held {
+  animation: held 1.6s var(--ease-out-expo);
+  border-radius: 6px;
+}
+
+@keyframes next-ring {
+  0% { r: 5; opacity: 0.9; }
+  100% { r: 11; opacity: 0; }
+}
+.next-ring {
+  animation: next-ring 2.4s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .held, .next-ring { animation: none; }
+}
