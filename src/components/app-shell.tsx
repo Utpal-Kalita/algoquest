@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { useStore } from "@/lib/store";
 import { mmss, useTimer } from "@/lib/timer";
 import { FocusWidget } from "./focus-widget";
+import { SkyBackdrop } from "./sky-backdrop";
 import { cn } from "@/lib/utils";
 import { Held } from "./held";
 
@@ -76,10 +77,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { stats, isGuest, session, authReady, displayName } = useStore();
   const bare = pathname === "/auth";
 
-  if (bare) return <>{children}</>;
+  if (bare)
+    return (
+      <>
+        <SkyBackdrop />
+        {children}
+      </>
+    );
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <SkyBackdrop />
       <header className="sticky top-0 z-30 border-b border-line bg-veil backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2 font-bold tracking-tight text-ink">

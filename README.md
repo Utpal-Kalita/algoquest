@@ -42,6 +42,8 @@ values, never computed in the browser.
 
 The timer button in the header opens a floating Pomodoro you can drag anywhere (or move with arrow keys on its handle). It shares one clock with `/focus`, remembers its position, and still logs a finished session while closed.
 
+Behind every screen is a live night sky: faint twinkling stars, an occasional shooting star, and a gold one whenever the server awards XP. It pauses in background tabs and becomes a still star field when the device asks for reduced motion.
+
 Guest mode: without signing in, ticks are stored in `localStorage`. On the
 first sign-in they are merged into the account with `toggle_item` (last write
 wins against `progress_items.updated_at`), then the local copy is cleared.
