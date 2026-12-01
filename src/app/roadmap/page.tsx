@@ -5,7 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
+import { Held } from "@/components/held";
+import { PhaseStrip } from "@/components/sky";
 import { useStore } from "@/lib/store";
 import { DIFFICULTY_LABEL, leetcodeUrl, phaseName, youtubeUrl, type Day, type Difficulty } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -110,17 +111,20 @@ export default function RoadmapPage() {
           const pp = allPhaseProgress(phase);
           return (
             <section key={phase} aria-labelledby={`phase-${phase}`}>
-              <div className="sticky top-14 z-10 -mx-4 flex items-center gap-4 border-b border-line bg-[oklch(0.165_0.034_262/0.94)] px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6">
-                <h2 id={`phase-${phase}`} className="text-lg font-semibold tracking-tight">
-                  {phaseName(phase)}
-                </h2>
-                <span className="num text-sm text-ink-3">
-                  Days {list[0].day}–{list[list.length - 1].day}
-                </span>
-                <div className="ml-auto flex w-32 items-center gap-2 sm:w-48">
-                  <Progress value={pp.total ? (pp.done / pp.total) * 100 : 0} aria-label={`${phaseName(phase)} progress`} />
-                  <span className="num shrink-0 text-xs text-ink-2">{pp.total ? Math.round((pp.done / pp.total) * 100) : 0}%</span>
+              <div className="sticky top-14 z-10 -mx-4 border-b border-line bg-veil px-4 py-2.5 backdrop-blur-md sm:-mx-6 sm:px-6">
+                <div className="flex items-center gap-x-4 gap-y-1">
+                  <h2 id={`phase-${phase}`} className="text-lg font-semibold tracking-tight">
+                    {phaseName(phase)}
+                  </h2>
+                  <span className="num text-sm text-ink-3">
+                    Days {list[0].day}–{list[list.length - 1].day}
+                  </span>
+                  <PhaseStrip phase={phase} className="hidden h-9 min-w-0 flex-1 md:block" />
+                  <span className="ml-auto shrink-0 text-sm text-ink-2 md:ml-0">
+                    <Held value={`${pp.total ? Math.round((pp.done / pp.total) * 100) : 0}%`} className="font-semibold text-ink" /> lit
+                  </span>
                 </div>
+                <PhaseStrip phase={phase} className="mt-1 h-8 md:hidden" />
               </div>
               <ol className="mt-3 space-y-2">
                 {list.map((d) => (
@@ -186,10 +190,15 @@ function DayRow({ day, open, onToggle, isNext }: { day: Day; open: boolean; onTo
           className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <span className={cn("num w-12 shrink-0 text-sm font-semibold", full ? "text-star" : "text-ink-3")}>Day {day.day}</span>
-          <span className={cn("min-w-0 flex-1 truncate font-medium", full && "text-ink-2")}>{day.topic}</span>
-          {isNext && <span className="hidden shrink-0 rounded-full border border-signal/50 px-2 py-0.5 text-xs font-semibold text-signal sm:inline">Up next</span>}
+          <span className={cn("min-w-0 flex-1 font-medium", !open && "truncate", full && "text-ink-2")}>{day.topic}</span>
+          {isNext && (
+            <span className="shrink-0 rounded-full border border-signal/50 px-1.5 py-0.5 text-[11px] font-semibold text-signal sm:px-2 sm:text-xs">
+              <span className="sm:hidden">Next</span>
+              <span className="hidden sm:inline">Up next</span>
+            </span>
+          )}
           <span className="num shrink-0 text-sm text-ink-3">
-            {p.done}/{p.total}
+            <Held value={`${p.done}/${p.total}`} />
           </span>
           <ChevronDown className={cn("size-4 shrink-0 text-ink-3 transition-transform duration-200", open && "rotate-180")} />
         </button>
@@ -290,7 +299,7 @@ function ItemRow({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn("min-w-0 flex-1 truncate text-[15px] hover:text-signal hover:underline", checked ? "text-ink-3 line-through decoration-ink-3/60" : "text-ink")}
+        className={cn("min-w-0 flex-1 truncate text-[15px] hover:text-signal hover:underline", checked ? "text-star/90 decoration-star/40" : "text-ink")}
         title={`Open on ${hint}`}
       >
         {title}

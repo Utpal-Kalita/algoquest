@@ -73,6 +73,9 @@ export const PHASES = [
 
 export const phaseName = (p: number) => PHASES[p] ?? `Phase ${p + 1}`;
 
+const PHASES_SHORT = ["Basics", "Core", "Advanced", "Mocks"] as const;
+export const phaseShort = (p: number) => PHASES_SHORT[p] ?? `P${p + 1}`;
+
 export const DIFFICULTY_LABEL: Record<Difficulty, string> = {
   E: "Easy",
   M: "Medium",

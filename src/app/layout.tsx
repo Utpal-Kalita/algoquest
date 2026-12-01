@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d1424",
+  themeColor: "#121b33",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -4,18 +4,18 @@
    things, a cool blue for links and focus. Dark is chosen by the scene:
    evening study sessions on a laptop beside a LeetCode tab. */
 :root {
-  --sky: oklch(0.165 0.034 262);
-  --sky-2: oklch(0.2 0.04 262);
-  --sky-3: oklch(0.245 0.046 263);
-  --line: oklch(0.31 0.042 262);
-  --line-strong: oklch(0.4 0.05 262);
+  --sky: oklch(0.21 0.06 264);
+  --sky-2: oklch(0.25 0.055 251);
+  --sky-3: oklch(0.295 0.055 250);
+  --line: oklch(0.355 0.05 252);
+  --line-strong: oklch(0.45 0.055 252);
   --ink: oklch(0.955 0.008 250);
   --ink-2: oklch(0.8 0.022 255);
-  --ink-3: oklch(0.67 0.03 258);
+  --ink-3: oklch(0.72 0.03 255);
   --star: oklch(0.86 0.125 84);
   --star-ink: oklch(0.24 0.05 70);
   --star-soft: oklch(0.86 0.125 84 / 0.14);
-  --dim-star: oklch(0.52 0.045 262);
+  --dim-star: oklch(0.58 0.045 258);
   --signal: oklch(0.76 0.115 238);
   --easy: oklch(0.8 0.11 172);
   --medium: oklch(0.84 0.12 84);
@@ -28,6 +28,7 @@
   --color-sky: var(--sky);
   --color-sky-2: var(--sky-2);
   --color-sky-3: var(--sky-3);
+  --color-veil: color-mix(in oklch, var(--sky) 93%, transparent);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
@@ -56,7 +57,7 @@ body {
   background: var(--sky);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 0;
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
 }

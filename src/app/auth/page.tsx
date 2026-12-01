@@ -66,7 +66,7 @@ export default function AuthPage() {
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-[radial-gradient(110%_80%_at_30%_10%,oklch(0.23_0.055_266),var(--sky)_75%)] p-10 lg:flex">
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-[radial-gradient(110%_80%_at_30%_10%,oklch(0.28_0.07_262),var(--sky)_75%)] p-10 lg:flex">
         <Link href="/" className="flex items-center gap-2 font-bold">
           <BrandMark className="size-6" /> AlgoQuest
         </Link>

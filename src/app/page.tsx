@@ -102,11 +102,10 @@ export default function Dashboard() {
               </div>
             ) : up && upP ? (
               <>
-                <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-sm font-semibold text-star">Up next · Day {up.day}</h2>
-                  <span className="num text-xs text-ink-3">{phaseName(up.phase)}</span>
-                </div>
-                <p className="mt-1.5 text-xl font-semibold leading-snug tracking-tight text-balance">{up.topic}</p>
+                <h2 className="text-xl font-semibold leading-snug tracking-tight text-balance">{up.topic}</h2>
+                <p className="mt-1 text-sm text-ink-2">
+                  <span className="font-semibold text-star">Up next</span> · Day {up.day} · {phaseName(up.phase)}
+                </p>
                 <div className="mt-4 flex items-center gap-3">
                   <Progress value={(upP.done / upP.total) * 100} aria-label={`Day ${up.day} progress`} />
                   <span className="num shrink-0 text-sm text-ink-2">
@@ -135,8 +134,8 @@ export default function Dashboard() {
               </>
             ) : (
               <>
-                <h2 className="text-sm font-semibold text-star">Sprint complete</h2>
-                <p className="mt-1.5 text-xl font-semibold">Every star is lit. Keep your revision queue clear.</p>
+                <h2 className="text-xl font-semibold">Every star is lit.</h2>
+                <p className="mt-1 text-sm text-ink-2">Sprint complete. Keep your revision queue clear.</p>
                 <Button asChild variant="primary" className="mt-5">
                   <Link href="/revision">Open revision</Link>
                 </Button>
@@ -145,7 +144,7 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="flex flex-col rounded-[var(--radius-card)] border border-line bg-[radial-gradient(120%_90%_at_70%_0%,oklch(0.22_0.05_265),var(--sky)_70%)] p-3 sm:p-5">
+        <div className="flex flex-col rounded-[var(--radius-card)] border border-line bg-[radial-gradient(120%_90%_at_70%_0%,oklch(0.28_0.07_262),var(--sky)_70%)] p-3 sm:p-5">
           <div className="flex items-baseline justify-between px-1">
             <h2 className="text-sm font-semibold text-ink">Your sprint sky</h2>
             <span className="num text-xs text-ink-3">

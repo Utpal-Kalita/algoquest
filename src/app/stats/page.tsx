@@ -36,7 +36,7 @@ function bucket(xp: number, max: number) {
 const CELL = ["bg-sky-3", "bg-star/25", "bg-star/45", "bg-star/70", "bg-star"];
 
 export default function StatsPage() {
-  const { session, isGuest, authReady } = useStore();
+  const { session, isGuest, authReady, stats } = useStore();
   const [activity, setActivity] = useState<ActivityRow[]>([]);
   const [events, setEvents] = useState<XpEvent[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -123,7 +123,7 @@ export default function StatsPage() {
       <div>
         <h1 className="text-[1.75rem] font-bold tracking-tight sm:text-3xl">Stats</h1>
         <p className="num mt-1 text-ink-2">
-          {status === "ready" ? `${activeDays} active ${activeDays === 1 ? "day" : "days"} · ${totalXp.toLocaleString("en-IN")} XP earned` : " "}
+          {status === "ready" ? `${activeDays} active ${activeDays === 1 ? "day" : "days"}${stats ? ` · ${stats.xp.toLocaleString("en-IN")} XP · level ${stats.level}` : ""}` : " "}
         </p>
       </div>
 

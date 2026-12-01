@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Your 60-day DSA placement sprint: roadmap, XP, streaks, revision and focus timer.",
     start_url: "/",
     display: "standalone",
-    background_color: "#0d1424",
-    theme_color: "#0d1424",
+    background_color: "#121b33",
+    theme_color: "#121b33",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/icon-maskable.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" },

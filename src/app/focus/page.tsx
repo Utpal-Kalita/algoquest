@@ -189,13 +189,15 @@ export default function FocusPage() {
       </p>
 
       <div className="mt-6 w-full rounded-[var(--radius-card)] border border-line bg-sky-2 px-5 py-4 text-left">
-        <p className="text-xs font-semibold text-ink-3">Working on</p>
         {upNext ? (
-          <Link href={`/roadmap#day-${upNext.day}`} className="mt-1 block font-semibold hover:text-signal">
-            Day {upNext.day} · {upNext.topic}
-          </Link>
+          <p className="font-semibold">
+            Working on{" "}
+            <Link href={`/roadmap#day-${upNext.day}`} className="text-ink hover:text-signal hover:underline">
+              Day {upNext.day} · {upNext.topic}
+            </Link>
+          </p>
         ) : (
-          <p className="mt-1 font-semibold">Free study</p>
+          <p className="font-semibold">Free study</p>
         )}
         <p className="num mt-2 text-sm text-ink-2">
           {sessions} {sessions === 1 ? "session" : "sessions"} this visit · each full 25 minutes earns XP

@@ -25,13 +25,13 @@ export function XpChart({ data }: { data: XpPoint[] }) {
         <XAxis
           dataKey="date"
           tickFormatter={fmtDate}
-          tick={{ fill: "var(--ink-3)", fontSize: 12 }}
+          tick={{ fill: "var(--ink-3)", fontSize: 12, style: { fontVariantNumeric: "tabular-nums" } }}
           axisLine={{ stroke: "var(--line)" }}
           tickLine={false}
           minTickGap={24}
         />
         <YAxis
-          tick={{ fill: "var(--ink-3)", fontSize: 12 }}
+          tick={{ fill: "var(--ink-3)", fontSize: 12, style: { fontVariantNumeric: "tabular-nums" } }}
           axisLine={false}
           tickLine={false}
           width={52}

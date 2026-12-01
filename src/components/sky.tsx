@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useStore } from "@/lib/store";
-import { phaseName, type Day } from "@/lib/types";
+import { phaseName, phaseShort, type Day } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function rand(seed: number) {
@@ -94,7 +94,7 @@ function layout(days: Day[], width: number): Constellation[] {
 
 const FIELD = Array.from({ length: 70 }, (_, i) => ({
   x: rand(i * 31 + 3) * W,
-  y: rand(i * 17 + 11) * (H - 30),
+  y: TOP - 10 + rand(i * 17 + 11) * (BOTTOM - TOP + 20),
   r: 0.4 + rand(i * 5 + 2) * 0.6,
 }));
 
@@ -103,81 +103,136 @@ export function Sky({ className, compact = false }: { className?: string; compac
   const constellations = useMemo(() => layout(days, W), [days]);
 
   if (!days.length) {
-    return <div className={cn("aspect-[640/300] w-full animate-pulse rounded-[var(--radius-card)] bg-sky-2", className)} />;
+    return <div className={cn("aspect-[640/290] w-full animate-pulse rounded-[var(--radius-card)] bg-sky-2", className)} />;
   }
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className={cn("h-auto w-full select-none", className)}
-      role="img"
-      aria-label="Your 60-day sprint as a night sky. Each star is a day; finished days are bright."
-    >
-      {!compact &&
-        FIELD.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} fill="var(--ink-3)" opacity={0.22} />)}
+    <div className={cn("w-full select-none", className)}>
+      <svg
+        viewBox={`0 0 ${W} ${BOTTOM + 16}`}
+        className="h-auto w-full"
+        role="img"
+        aria-label="Your 60-day sprint as a night sky. Each star is a day; finished days are bright."
+      >
+        {/* Graticule: the atlas's coordinate hairlines. */}
+        {!compact &&
+          [0.2, 0.4, 0.6, 0.8].map((f) => (
+            <line key={`h${f}`} x1={0} x2={W} y1={TOP - 8 + (BOTTOM - TOP + 16) * f} y2={TOP - 8 + (BOTTOM - TOP + 16) * f} stroke="var(--line)" strokeWidth={0.5} strokeOpacity={0.55} />
+          ))}
+        {!compact &&
+          constellations.slice(1).map((c) => {
+            const x = c.stars.reduce((m, st) => Math.min(m, st.x), W) - 12;
+            return <line key={`v${c.phase}`} x1={x} x2={x} y1={TOP - 14} y2={BOTTOM + 12} stroke="var(--line)" strokeWidth={0.5} strokeOpacity={0.55} strokeDasharray="1 4" />;
+          })}
+        {!compact &&
+          FIELD.map((f, i) => <circle key={i} cx={f.x} cy={f.y} r={f.r} fill="var(--ink-3)" opacity={0.22} />)}
 
-      {constellations.map((c) => (
-        <g key={c.phase}>
-          {c.stars.slice(1).map((s, i) => {
-            const a = c.stars[i];
-            const aDone = dayProgress(a.day);
-            const bDone = dayProgress(s.day);
-            const lit = aDone.total > 0 && aDone.done === aDone.total && bDone.done === bDone.total;
-            return (
-              <line
-                key={s.day.day}
-                x1={a.x}
-                y1={a.y}
-                x2={s.x}
-                y2={s.y}
-                stroke={lit ? "var(--star)" : "var(--ink-3)"}
-                strokeWidth={lit ? 1.1 : 0.7}
-                strokeOpacity={lit ? 0.75 : 0.28}
-                strokeDasharray={lit ? undefined : "2 3"}
-              />
-            );
-          })}
-          {c.stars.map((s) => {
-            const p = dayProgress(s.day);
-            const frac = p.total ? p.done / p.total : 0;
-            const full = p.total > 0 && frac === 1;
-            const isNext = upNext?.day === s.day.day;
-            const r = 2.4 + Math.min(p.total, 9) * 0.28;
-            return (
-              <Link key={s.day.day} href={`/roadmap#day-${s.day.day}`} className="group outline-none">
-                <title>{`Day ${s.day.day}: ${s.day.topic} (${p.done}/${p.total})`}</title>
-                <circle cx={s.x} cy={s.y} r={12} fill="transparent" />
-                {isNext && (
-                  <circle cx={s.x} cy={s.y} r={5} fill="none" stroke="var(--signal)" strokeWidth={1.2} className="next-ring" />
-                )}
-                {full && <circle cx={s.x} cy={s.y} r={r + 3.5} fill="var(--star)" opacity={0.14} />}
-                <circle
-                  cx={s.x}
-                  cy={s.y}
-                  r={r}
-                  fill={full ? "var(--star)" : frac > 0 ? "var(--star)" : "var(--dim-star)"}
-                  fillOpacity={full ? 1 : frac > 0 ? 0.35 + frac * 0.45 : 0.9}
-                  stroke={isNext ? "var(--signal)" : "none"}
-                  strokeWidth={1.2}
-                  className="transition-[r] duration-200 group-hover:[r:5.5] group-focus-visible:[r:5.5]"
-                />
-              </Link>
-            );
-          })}
-          <text
-            x={c.labelX}
-            y={H - 18}
-            textAnchor="middle"
-            fill="var(--ink-3)"
-            fontSize={11}
-            fontWeight={500}
+        {constellations.map((c) => (
+          <g key={c.phase}>
+            {c.stars.slice(1).map((st, i) => {
+              const a = c.stars[i];
+              const lit = isFull(dayProgress(a.day)) && isFull(dayProgress(st.day));
+              return <Edge key={st.day.day} a={a} b={st} lit={lit} />;
+            })}
+            {c.stars.map((st) => (
+              <Star key={st.day.day} placed={st} isNext={upNext?.day === st.day.day} p={dayProgress(st.day)} />
+            ))}
+          </g>
+        ))}
+      </svg>
+      <div className="relative mt-2 h-9">
+        {constellations.map((c) => (
+          <div
+            key={c.phase}
+            className="absolute top-0 -translate-x-1/2 text-center leading-tight"
+            style={{ left: `${(c.labelX / W) * 100}%` }}
           >
-            {phaseName(c.phase)}
-          </text>
-          <text x={c.labelX} y={H - 5} textAnchor="middle" fill="var(--ink-3)" fontSize={9.5} opacity={0.8} className="num">
-            {`Days ${c.stars[0].day.day}–${c.stars[c.stars.length - 1].day.day}`}
-          </text>
-        </g>
+            <p className="whitespace-nowrap text-[11px] font-medium text-ink-2 sm:text-xs">
+              <span className="sm:hidden">{phaseShort(c.phase)}</span>
+              <span className="hidden sm:inline">{phaseName(c.phase)}</span>
+            </p>
+            <p className="num whitespace-nowrap text-[11px] text-ink-3">
+              {c.stars[0].day.day}–{c.stars[c.stars.length - 1].day.day}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const isFull = (p: { done: number; total: number }) => p.total > 0 && p.done === p.total;
+
+function Edge({ a, b, lit }: { a: { x: number; y: number }; b: { x: number; y: number }; lit: boolean }) {
+  return (
+    <line
+      x1={a.x}
+      y1={a.y}
+      x2={b.x}
+      y2={b.y}
+      stroke={lit ? "var(--star)" : "var(--ink-3)"}
+      strokeWidth={lit ? 1.1 : 0.7}
+      strokeOpacity={lit ? 0.75 : 0.28}
+      strokeDasharray={lit ? undefined : "2 3"}
+      style={{ transition: "stroke 400ms var(--ease-out-expo), stroke-opacity 400ms var(--ease-out-expo)" }}
+    />
+  );
+}
+
+function Star({ placed, isNext, p, scale = 1 }: { placed: Placed; isNext: boolean; p: { done: number; total: number }; scale?: number }) {
+  const frac = p.total ? p.done / p.total : 0;
+  const full = isFull(p);
+  const r = (2.4 + Math.min(p.total, 9) * 0.28) * scale;
+  const d = placed.day;
+  return (
+    <Link href={`/roadmap#day-${d.day}`} className="group outline-none">
+      <title>{`Day ${d.day}: ${d.topic} (${p.done}/${p.total})`}</title>
+      <circle cx={placed.x} cy={placed.y} r={12 * scale} fill="transparent" />
+      {isNext && <circle cx={placed.x} cy={placed.y} r={5} fill="none" stroke="var(--signal)" strokeWidth={1.2} className="next-ring" />}
+      <circle
+        cx={placed.x}
+        cy={placed.y}
+        r={r + 3.5 * scale}
+        fill="var(--star)"
+        opacity={full ? 0.16 : 0}
+        style={{ transition: "opacity 500ms var(--ease-out-expo)" }}
+      />
+      <circle
+        cx={placed.x}
+        cy={placed.y}
+        r={r}
+        fill={frac > 0 ? "var(--star)" : "var(--dim-star)"}
+        fillOpacity={full ? 1 : frac > 0 ? 0.35 + frac * 0.45 : 0.9}
+        stroke={isNext ? "var(--signal)" : "none"}
+        strokeWidth={1.2}
+        style={{ transition: "fill-opacity 500ms var(--ease-out-expo), fill 500ms var(--ease-out-expo)" }}
+      />
+    </Link>
+  );
+}
+
+const SW = 520;
+const SH = 44;
+
+/** One phase's constellation as a slim strip, for the roadmap phase headers. */
+export function PhaseStrip({ phase, className }: { phase: number; className?: string }) {
+  const { days, dayProgress, upNext } = useStore();
+  const stars = useMemo(() => {
+    const list = days.filter((d) => d.phase === phase);
+    const n = list.length;
+    return list.map((day, i) => ({
+      day,
+      x: 8 + (n > 1 ? (i / (n - 1)) * (SW - 16) : SW / 2),
+      y: SH / 2 + Math.sin(i * 1.7 + phase) * 9 + (rand(day.day * 13 + 5) - 0.5) * 10,
+    }));
+  }, [days, phase]);
+  return (
+    <svg viewBox={`0 0 ${SW} ${SH}`} className={cn("w-full", className)} role="img" aria-label="Days in this phase as stars; finished days are lit">
+      {stars.slice(1).map((st, i) => (
+        <Edge key={st.day.day} a={stars[i]} b={st} lit={isFull(dayProgress(stars[i].day)) && isFull(dayProgress(st.day))} />
+      ))}
+      {stars.map((st) => (
+        <Star key={st.day.day} placed={st} isNext={upNext?.day === st.day.day} p={dayProgress(st.day)} scale={0.8} />
       ))}
     </svg>
   );
